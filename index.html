@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DermoClinic – AI Hair Product Recommendation System</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter & Poppins for a vibrant, clean look -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        /* Base Styles: Indigo/Teal Aesthetic */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f9; /* Near white/light gray base */
+            color: #1f2937;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f7f7f9; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #4f46e5; border-radius: 10px; } /* Indigo */
+        ::-webkit-scrollbar-thumb:hover { background: #3730a3; }
+
+        .section-padding {
+            padding: 4rem 1.5rem;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+        
+        /* --- Logo/Nav Animation --- */
+        #logo-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: all 0.4s ease;
+            z-index: 1000;
+        }
+
+        #logo {
+            width: 150px;
+            transition: all 0.4s ease;
+            animation: zoomIn 1s ease-out forwards;
+            border-radius: 50%;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            object-fit: cover;
+        }
+
+        @keyframes zoomIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .logo-scrolled {
+            width: 50px !important;
+            height: 50px;
+            position: fixed;
+            top: 10px;
+            left: 20px;
+            transform: translateX(0) !important;
+        }
+
+        /* Hero Section (Clean Gradient) */
+        .hero {
+            min-height: 100vh;
+            background: linear-gradient(to right bottom, #e0f2fe, #bfdbfe); /* Light blue gradient */
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.1);
+            padding-top: 150px;
+        }
+        
+        /* Image Upload Area */
+        #drop-zone {
+            border: 3px dashed #93c5fd; /* Blue border */
+            background-color: #eff6ff; /* Very light blue background */
+            transition: all 0.3s ease;
+        }
+
+        #drop-zone.drag-over {
+            border-color: #4f46e5;
+            background-color: #dbeafe;
+        }
+
+        /* Diagnostic Results Card */
+        .result-card {
+            border-left: 5px solid #14b8a6; /* Teal accent */
+        }
+        
+        /* --- QUIZ STYLES (Vibrant, Split-Screen Look) --- */
+        #haircare {
+            background-color: #111827; /* Dark background */
+        }
+        
+        .quiz-split-container {
+            min-height: 80vh; 
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+            border-radius: 1.5rem;
+            overflow: hidden;
+        }
+
+        @media (min-width: 1024px) {
+            .quiz-split-container {
+                grid-template-columns: 40% 60%;
+            }
+        }
+
+        .quiz-visual-side {
+            background-color: #0b0b14; /* Extremely dark blue */
+            background-image: url('https://placehold.co/400x800/0b0b14/0000FF?text=Dynamic+Visual'); /* Placeholder for dynamic image/pattern */
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            display: none; /* Hidden on mobile */
+            transition: background-image 0.5s ease-in-out;
+        }
+
+        @media (min-width: 1024px) {
+            .quiz-visual-side {
+                display: block;
+            }
+        }
+        
+        /* Specific Visual Side Enhancements */
+        .visual-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.3); /* Dark overlay */
+            z-index: 1;
+        }
+
+        .visual-text {
+            position: absolute;
+            bottom: 8%;
+            left: 10%;
+            right: 10%;
+            color: white;
+            z-index: 2;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
+            font-size: 1.125rem;
+        }
+
+        .quiz-interactive-side {
+            background-color: white; /* Clean White for interaction */
+            color: #1f2937;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        /* Interactive Text/Titles */
+        .quiz-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: #1f2937; /* Dark text on light background */
+            margin-bottom: 0.5rem;
+            text-align: left;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .quiz-description { /* New descriptive element */
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            color: #6b7280;
+            margin-bottom: 2rem;
+            text-align: left;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        /* Option Button Styles (Vibrant Blue) */
+        .quiz-option-button {
+            background-color: #f3f4f6; /* Light gray background */
+            border: 2px solid #e5e7eb; 
+            color: #1f2937;
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            width: 100%;
+            text-align: left;
+            justify-content: flex-start;
+        }
+        .quiz-option-button:hover {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        
+        .quiz-option-button.selected {
+            background-color: #3b82f6; /* Electric Blue Selected */
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Quiz Navigation Button (Vibrant Blue) */
+        .quiz-navigation-button {
+            background-color: #3b82f6; /* Electric Blue */
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            font-weight: 700;
+            transition: background-color 0.2s ease;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+            min-width: 120px;
+        }
+        .quiz-navigation-button:hover {
+            background-color: #2563eb;
+        }
+        
+        .quiz-back-button {
+            position: absolute;
+            top: 1.5rem;
+            left: 1.5rem;
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+        
+        /* Progress bar styling */
+        .quiz-progress-bar {
+            background-color: #e5e7eb;
+            height: 8px;
+            border-radius: 9999px;
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 2rem;
+        }
+
+        /* Custom Styles for Markdown Output */
+        .markdown-output h3 {
+            font-size: 1.125rem; /* text-lg */
+            font-weight: 700; /* font-bold */
+            color: #374151; /* gray-700 */
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        .markdown-output ul {
+            list-style: disc;
+            padding-left: 1.5rem;
+        }
+        .markdown-output li {
+            margin-bottom: 0.5rem;
+            line-height: 1.5;
+        }
+        
+    </style>
+</head>
+<body class="font-inter">
+
+    <!-- Logo (Fixed Position, Animated Scroll) -->
+    <div id="logo-container">
+        <!-- Placeholder for a logo, e.g., a stylized "D" or "AI" -->
+        <img src="logo_d.png" alt="DermoClinic Logo" id="logo" onerror="this.onerror=null;">
+    </div>
+
+    <!-- Navigation Bar (Hidden initially, appears on scroll) -->
+    <nav id="navbar" class="bg-white shadow-xl fixed w-full z-20 top-0 transition-all duration-300 transform -translate-y-full opacity-0">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <a href="#home" class="text-xl font-extrabold text-indigo-700">DermoClinic</a>
+                <div class="flex items-center space-x-6">
+                    <a href="#home" class="text-gray-600 hover:text-indigo-600 font-medium transition duration-300">Home</a>
+                    <a href="#analyzer" class="text-gray-600 hover:text-indigo-600 font-medium transition duration-300">Analyzer</a>
+                    <a href="#testimonials" class="text-gray-600 hover:text-indigo-600 font-medium transition duration-300">Trust</a>
+                    <a href="#haircare" class="bg-indigo-600 text-white py-1 px-4 rounded-full hover:bg-indigo-700 transition duration-300">Quiz</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section: AI Precision for Hair -->
+    <section id="home" class="hero flex items-center justify-center text-center">
+        <div class="w-full max-w-5xl p-8 space-y-8 mt-24">
+            <h1 class="text-6xl md:text-8xl font-extrabold text-indigo-800 leading-tight font-poppins">
+                The Future of Hair Diagnosis
+            </h1>
+            <p class="text-xl text-indigo-600 leading-relaxed max-w-3xl mx-auto font-medium">
+                **DermoClinic AI** instantly detects dryness, oiliness, and dandruff from a single image and generates a personalized product routine.
+            </p>
+
+            <div class="flex justify-center space-x-4 pt-4">
+                <a href="#analyzer" class="bg-indigo-600 text-white py-4 px-8 rounded-full shadow-2xl hover:bg-indigo-700 transition duration-300 ease-in-out transform hover:scale-105 font-extrabold text-lg flex items-center space-x-3">
+                    <i class="fas fa-camera"></i>
+                    <span>Start AI Hair Analysis</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Analyzer Section: Image Upload and Detection (Core Feature) -->
+    <section id="analyzer" class="section-padding bg-white">
+        <h2 class="text-4xl font-extrabold text-center text-gray-800 mb-12 font-poppins">
+            Get Your Instant Diagnosis
+        </h2>
+        
+        <div class="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+            <!-- 1. Upload Zone -->
+            <div class="lg:col-span-2 bg-gray-50 p-6 rounded-xl shadow-xl border-t-4 border-indigo-400">
+                <div id="drop-zone" class="p-10 text-center rounded-lg cursor-pointer" onclick="document.getElementById('hairImageInput').click()">
+                    <i class="fas fa-cloud-upload-alt text-5xl text-blue-500 mb-4"></i>
+                    <p class="font-semibold text-lg text-gray-700">Drag & Drop Your Hair Photo Here</p>
+                    <p class="text-sm text-gray-500 mt-1">or click to browse. (Simulated KNN Detection)</p>
+                    <input type="file" id="hairImageInput" accept="image/png, image/jpeg" class="hidden">
+                </div>
+                
+                <div id="image-preview-container" class="mt-6 hidden">
+                    <h3 class="text-xl font-semibold mb-3 text-indigo-600 border-b pb-2">Photo Preview</h3>
+                    <img id="image-preview" class="w-full h-auto max-h-64 object-contain rounded-lg shadow-md mb-4" src="#" alt="Hair Image Preview">
+                    <button id="analyzeBtn" class="w-full bg-teal-500 text-white py-3 rounded-lg hover:bg-teal-600 transition duration-200 font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i class="fas fa-brain mr-2"></i> Analyze with AI (Simulated KNN)
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Detection Results -->
+            <div id="analysis-results" class="lg:col-span-1 p-6 rounded-xl shadow-xl bg-white sticky top-24">
+                <h3 class="text-xl font-extrabold text-gray-800 mb-4 border-b pb-2 border-indigo-100">AI Diagnosis</h3>
+                <div id="diagnosis-output" class="result-card p-4 rounded-lg bg-red-50 text-red-700 hidden">
+                    <p class="font-semibold">Status: <span id="diagnosis-status"></span></p>
+                    <p class="text-sm mt-2">Recommended for: <span id="diagnosis-medication" class="font-bold"></span></p>
+                    <a id="get-plan-btn" href="#haircare" class="text-sm mt-3 inline-block text-indigo-600 hover:text-indigo-800 font-medium">Get Full Treatment Plan <i class="fas fa-arrow-right ml-1"></i></a>
+                </div>
+                <div id="diagnosis-placeholder" class="text-center text-gray-500 mt-10">
+                    <i class="fas fa-search text-4xl mb-3"></i>
+                    <p>Upload an image to start the AI analysis.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section: Social Proof -->
+    <section id="testimonials" class="section-padding bg-indigo-50">
+        <h2 class="text-4xl font-extrabold text-center text-indigo-800 mb-12 font-poppins">
+            Loved by Our Users
+        </h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="bg-white p-6 rounded-xl shadow-lg border-b-4 border-teal-500">
+                <p class="text-gray-700 italic mb-4">"The analysis was spot on! I finally understand the difference between my oily scalp and dry ends. The product recommendations actually worked."</p>
+                <p class="font-semibold text-indigo-600">- Sarah K.</p>
+                <div class="text-yellow-500 mt-2">★★★★★</div>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-lg border-b-4 border-teal-500">
+                <p class="text-gray-700 italic mb-4">"I used to spend hours researching products. Now I just upload a photo and get instant, trusted advice. A game-changer for my hair."</p>
+                <p class="font-semibold text-indigo-600">- Alex V.</p>
+                <div class="text-yellow-500 mt-2">★★★★★</div>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-lg border-b-4 border-teal-500">
+                <p class="text-gray-700 italic mb-4">"The quiz feature is great, but the image detection is incredible! It showed me dandruff I didn't even notice. Highly recommended."</p>
+                <p class="font-semibold text-indigo-600">- Jessica M.</p>
+                <div class="text-yellow-500 mt-2">★★★★★</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Haircare Recommendation Section (Interactive Quiz - secondary method) -->
+    <section id="haircare" class="section-padding p-0">
+        <div class="quiz-split-container">
+              <!-- Visual Side -->
+            <div id="quiz-visual-side" class="quiz-visual-side lg:relative">
+                <div class="visual-overlay"></div>
+                <div class="visual-text" id="visual-step-description">
+                    <p class="font-bold">Personalized Care Starts Now</p>
+                    <p class="mt-1">Answer confidently. Get professional, research-backed results tailored just for you.</p>
+                </div>
+            </div>
+
+            <!-- Interactive Side -->
+            <div class="quiz-interactive-side relative w-full p-8 lg:p-12">
+                <!-- Back Button and Progress Bar retained -->
+                <button id="quizBackButton" class="quiz-back-button hidden">Back</button>
+
+                <div class="quiz-progress-bar w-full max-w-md mx-auto mb-6">
+                    <div id="quizProgressBar" class="quiz-progress bg-blue-500" style="width: 0%;"></div>
+                </div>
+
+                <!-- Quiz Steps Container (Logic for these steps retained) -->
+                <div id="quizStepsContainer" class="w-full flex flex-col items-center justify-center">
+                    <!-- Step 0: Welcome Screen -->
+                    <div id="step0" class="quiz-step w-full max-w-md text-center">
+                        <h2 class="quiz-title text-center text-4xl text-indigo-800">Welcome!</h2>
+                        <p class="quiz-subtitle text-lg text-gray-500">Let's build your perfect routine in 6 simple steps.</p>
+                        <button id="startQuizBtn" class="quiz-navigation-button mt-10 bg-indigo-600 hover:bg-indigo-700">Start Questionnaire</button>
+                    </div>
+
+                    <!-- Step 1: Gender Selection -->
+                    <div id="step1" class="quiz-step hidden w-full max-w-md">
+                        <h2 class="quiz-title text-4xl font-extrabold text-indigo-800">What gender do you identify with?</h2>
+                        <p class="quiz-description">Hormones have a big impact on how your hair looks and feels at every age.</p>
+                        <div class="flex flex-col space-y-4 mt-6 w-full">
+                            <button class="quiz-option-button flex items-center" data-value="male"><i class="fas fa-male mr-3 text-lg text-blue-500"></i>I am a male</button>
+                            <button class="quiz-option-button flex items-center" data-value="female"><i class="fas fa-female mr-3 text-lg text-pink-500"></i>I am a female</button>
+                            <button class="quiz-option-button flex items-center" data-value="other"><i class="fas fa-genderless mr-3 text-lg text-gray-500"></i>Other</button>
+                        </div>
+                        <div class="flex justify-end w-full mt-8">
+                            <button id="next1" class="quiz-navigation-button" disabled>Continue</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Age Selection -->
+                    <div id="step2" class="quiz-step hidden w-full max-w-md">
+                        <h2 class="quiz-title text-4xl font-extrabold text-indigo-800">How old are you?</h2>
+                        <p class="quiz-description">Your age helps us understand your hair's unique needs, as they change over time.</p>
+                        <div class="grid grid-cols-2 gap-4 mt-6 w-full">
+                            <button class="quiz-option-button" data-value="18-25">18 - 25</button>
+                            <button class="quiz-option-button" data-value="26-35">26 - 35</button>
+                            <button class="quiz-option-button" data-value="36-45">36 - 45</button>
+                            <button class="quiz-option-button" data-value="45+">45 +</button>
+                        </div>
+                        <div class="flex justify-end w-full mt-8">
+                            <button id="next2" class="quiz-navigation-button" disabled>Continue</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Hair Type Selection -->
+                    <div id="step3" class="quiz-step hidden w-full max-w-md">
+                        <h2 class="quiz-title">My natural hair pattern is:</h2>
+                        <p class="quiz-description">Straight, wavy, curly, or coily hair needs different hydration and protein levels.</p>
+                        <div class="flex flex-col space-y-4 mt-6 w-full">
+                            <button class="quiz-option-button" data-value="straight">Straight</button>
+                            <button class="quiz-option-button" data-value="wavy">Wavy</button>
+                            <button class="quiz-option-button" data-value="curly">Curly</button>
+                            <button class="quiz-option-button" data-value="coily">Coily</button>
+                        </div>
+                        <div class="flex justify-end w-full mt-8">
+                            <button id="next3" class="quiz-navigation-button" disabled>Continue</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Hair Thickness Selection -->
+                    <div id="step4" class="quiz-step hidden w-full max-w-md text-center">
+                        <h2 class="quiz-title text-left">Let's determine your hair thickness</h2>
+                        <p class="quiz-description text-left">This refers to the width of individual strands—not the total amount of hair.</p>
+                        <div class="hair-thickness-slider-container w-full max-w-xs mx-auto">
+                            <input type="range" min="0" max="2" value="1" class="hair-thickness-slider" id="hairThicknessSlider">
+                            <div class="thickness-labels">
+                                <span>Fine</span>
+                                <span>Normal</span>
+                                <span>Thick</span>
+                            </div>
+                        </div>
+                        <div class="thickness-image-container">
+                            <img id="thicknessImage" src="https://placehold.co/80x80/2d3748/a0aec0?text=Normal" alt="Hair Thickness" class="thickness-image">
+                        </div>
+                        <p id="thicknessDescription" class="thickness-description text-center text-gray-700">Normal and healthy hair</p>
+                        <div class="flex justify-end w-full mt-8">
+                            <button id="next4" class="quiz-navigation-button">Continue</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 5: Scalp Condition -->
+                    <div id="step5" class="quiz-step hidden w-full max-w-md">
+                        <h2 class="quiz-title">The condition of my scalp is:</h2>
+                        <p class="quiz-description">Scalp health is the foundation of hair growth. Choose the description that best fits.</p>
+                        <div class="flex flex-col space-y-4 mt-6 w-full">
+                            <button class="quiz-option-button" data-value="healthy">Healthy</button>
+                            <button class="quiz-option-button" data-value="with dandruff">With dandruff</button>
+                            <button class="quiz-option-button" data-value="tends to be oily">Tends to be oily</button>
+                            <button class="quiz-option-button" data-value="rather dry">Rather dry</button>
+                            <button class="quiz-option-button" data-value="irritated, prone to itching">Irritated, prone to itching</button>
+                        </div>
+                        <div class="flex justify-end w-full mt-8">
+                            <button id="next5" class="quiz-navigation-button" disabled>Continue</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 6: Hair Concerns/Problems (Multi-select) -->
+                    <div id="step6" class="quiz-step hidden w-full max-w-md">
+                        <h2 class="quiz-title">What concerns me the most:</h2>
+                        <p class="quiz-description">Select all issues you are currently facing.</p>
+                        <div class="flex flex-col space-y-4 mt-6 w-full">
+                            <button class="quiz-option-button multi-select" data-value="loss of density">Loss of density</button>
+                            <button class="quiz-option-button multi-select" data-value="receding hairline and/or temples">Receding hairline and/or temples</button>
+                            <button class="quiz-option-button multi-select" data-value="crown thinning">Crown thinning</button>
+                            <button class="quiz-option-button multi-select" data-value="fragile and breaking hair">Fragile and breaking hair</button>
+                            <button class="quiz-option-button multi-select" data-value="my part is too visible">My part is too visible</button>
+                            <button class="quiz-option-button multi-select" data-value="thinning beard or eyebrows">Thinning beard or eyebrows</button>
+                        </div>
+                        <div class="flex justify-end w-full mt-8">
+                            <button id="next6" class="quiz-navigation-button" disabled>Get Suggestions</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 7: Recommendations Display -->
+                    <div id="step7" class="quiz-step hidden w-full max-w-md text-center">
+                        <h2 class="quiz-title text-center text-4xl text-indigo-800">Your Personalized Haircare Plan!</h2>
+                        <div id="hairQuizSuggestionsOutput" class="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-md shadow-inner text-gray-800 text-left">
+                            <h3 class="text-xl font-extrabold text-indigo-700 mb-3 border-b pb-2">AI Treatment Summary</h3>
+                            <div id="hairQuizSuggestionsText" class="whitespace-pre-wrap text-left"></div>
+                            
+                            <h4 class="text-lg font-semibold text-blue-700 mt-4 mb-2">Next Steps (Disclaimer)</h4>
+                            <p class="mt-4 text-sm text-red-600 font-medium">
+                                Disclaimer: These are example suggestions based on AI. Always consult a trichologist or healthcare professional for personalized medical advice.
+                            </p>
+                        </div>
+                        <button id="restartQuizBtn" class="quiz-navigation-button mt-8">Start Over</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 text-center">
+        <p class="text-sm">&copy; 2025 DermoClinic. All Rights Reserved.</p>
+        <p class="text-xs mt-2">AI-Powered Hair and Skin Care System.</p>
+    </footer>
+
+    <script>
+        // --- API Integration and Utility Functions ---
+
+        // Utility to convert simple markdown (**) and lists (-) to HTML
+        function markdownToHtml(markdown) {
+            let html = markdown;
+            // Convert bold (**text**)
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            // Convert list items (- Item) to <ul><li>
+            html = html.replace(/^- (.*$)/gim, '<li>$1</li>');
+            html = '<ul>' + html + '</ul>';
+            // Clean up multiple ul/li sections
+            html = html.replace(/<\/ul>\s*<ul>/g, '');
+            return html;
+        }
+
+
+        // Reusable function to fetch suggestions from the Gemini API
+        async function fetchSuggestions(prompt, outputElement, buttonElement) {
+            const originalText = buttonElement.dataset.originalText || buttonElement.innerHTML;
+            buttonElement.disabled = true;
+            buttonElement.innerHTML = `
+                <div class="flex items-center justify-center">
+                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Generating...
+                </div>
+            `;
+            outputElement.parentElement.classList.add('hidden');
+            outputElement.textContent = '';
+            
+            // --- MOCK API SETUP ---
+            const MOCK_API_CONTENT = `
+**AI Diagnosis:** Mild Seborrheic Dermatitis
+**Biological Deficiency:** Zinc and B-Vitamins
+
+**1. Cleanse (Targeting Fungal Overgrowth)**
+- **Product:** Nizoral Ketoconazole Shampoo - Use 2x weekly to manage fungal overgrowth contributing to dandruff.
+
+**2. Treat (Hydration & Strength)**
+- **Product:** The Ordinary Multi-Peptide Serum - Apply nightly to scalp to encourage density and counter mild hair loss.
+
+**3. Maintain (Daily Care)**
+- **Product:** Living Proof Perfect Hair Day Weightless Conditioner - Apply to mid-lengths and ends to hydrate without weighing down the roots.`;
+
+            // --- Process Mock Response ---
+            let generatedText = MOCK_API_CONTENT;
+            // Convert the markdown content to basic HTML structure
+            outputElement.innerHTML = markdownToHtml(generatedText.trim());
+            outputElement.parentElement.classList.remove('hidden');
+
+            console.error("NOTE: Switched to MOCK API. To use the real Gemini API, please ensure you run this environment with a valid API key.");
+
+            // Simulate Network Latency
+            await new Promise(resolve => setTimeout(resolve, 1500)); 
+
+            // Reset button regardless of mock or real success
+            buttonElement.disabled = false;
+            buttonElement.innerHTML = originalText;
+        }
+
+        // --- Simulated AI Diagnosis (KNN for Image Analysis) ---
+        // This function has been fully updated to integrate with the Flask backend endpoint.
+        async function sendDataToBackend(uploadedFile) {
+            // --- 1. Simulate Image Analysis Features ---
+            // These values are simulated based on file name heuristics for the demo.
+            let moisture = Math.floor(Math.random() * 30) + 70; // 70-100 (Oily)
+            let shine = Math.floor(Math.random() * 20) + 20;    // 20-40 (Low Shine)
+            let dandruff = Math.floor(Math.random() * 5) + 5;   // 5-10 (High Dandruff)
+            let hairType = 'Oily';
+            let hairThickness = 'Thin';
+
+            if (uploadedFile.name.toLowerCase().includes('dry')) {
+                moisture = Math.floor(Math.random() * 30) + 10; 
+                shine = Math.floor(Math.random() * 20) + 70;    
+                dandruff = Math.floor(Math.random() * 3) + 1;   
+                hairType = 'Dry';
+            } else if (uploadedFile.name.toLowerCase().includes('normal')) {
+                moisture = Math.floor(Math.random() * 20) + 40; 
+                shine = Math.floor(Math.random() * 20) + 40;    
+                dandruff = Math.floor(Math.random() * 3);       
+                hairType = 'Normal';
+            }
+            
+            // --- 2. Construct the Payload ---
+            const payload = {
+                "Scalp_Moisture": moisture,
+                "Hair_Shine": shine,
+                "Dandruff_Level": dandruff,
+                "Hair_Type": hairType,     
+                "Hair_Thickness": hairThickness
+            };
+
+            console.log("Sending Payload to Flask:", payload);
+            
+            // --- 3. Fetch Call to Flask Backend ---
+            try {
+                // Uses the endpoint defined in app.py
+                const response = await fetch('http://127.0.0.1:5000/predict_image', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(payload),
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                console.log("Prediction Result:", result);
+                
+                // Return structured result expected by the event listener
+                return { 
+                    status: "success", 
+                    predicted_issue: result.predicted_issue || "AI Analysis Complete", 
+                    recommended_product: result.recommended_product || "See Quiz for plan." 
+                };
+
+            } catch (error) {
+                console.error("Fetch Error:", error);
+                return { 
+                    status: "error", 
+                    predicted_issue: "Connection Failed", 
+                    recommended_product: "Could not reach AI backend."
+                };
+            }
+        }
+        
+        // --- Quiz Visual Configuration (Updated to include two image/text variables) ---
+        const visualConfigs = {
+            1: { image: 'https://placehold.co/400x800/0b0b14/FFFFFF?text=Gender+Focus', description: 'Gender: We personalize product recommendations based on hormonal factors.', secondaryText: 'Hormones have a big impact on how your hair looks and feels at every age.' },
+            2: { image: 'https://placehold.co/400x800/0b0b14/FFFFFF?text=Age+Focus', description: 'Age: Hair needs evolve with age. Tell us your range for better targeting.', secondaryText: 'Your age helps us understand your hair\'s unique needs, as they change over time.' },
+            3: { image: 'https://placehold.co/400x800/0b0b14/FFFFFF?text=Pattern+Focus', description: 'Hair Pattern: Different curl patterns require specific hydration and care techniques.', secondaryText: 'Straight, wavy, curly, or coily hair needs different hydration and protein levels.' },
+            4: { image: 'https://placehold.co/400x800/0b0b14/FFFFFF?text=Thickness+Focus', description: 'Thickness: Fine hair needs volume; thick hair needs deep hydration. Let us know.', secondaryText: 'This refers to the width of individual strands—not the total amount of hair.' },
+            5: { image: 'https://placehold.co/400x800/0b0b14/FFFFFF?text=Scalp+Focus', description: 'Scalp Health: Your scalp is the foundation. Addressing its health is step one.', secondaryText: 'Choose the description that best fits your current scalp condition.' },
+            6: { image: 'https://placehold.co/400x800/0b0b14/FFFFFF?text=Concerns+Focus', description: 'Primary Concerns: What worries you most? Tell us your primary goals.', secondaryText: 'Select all issues you are currently facing to receive targeted suggestions.' },
+            7: { image: 'https://placehold.co/400x800/0b0b14/FFFFFF?text=Results+Focus', description: 'Plan Ready: Your personalized plan is ready.', secondaryText: 'Review your custom routine and product suggestions.' }
+        };
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Global Elements ---
+            const logoContainer = document.getElementById('logo-container');
+            const navbar = document.getElementById('navbar');
+            
+            // --- Analyzer/Image Upload Logic ---
+            const dropZone = document.getElementById('drop-zone');
+            const hairImageInput = document.getElementById('hairImageInput');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const imagePreviewContainer = document.getElementById('image-preview-container');
+            const imagePreview = document.getElementById('image-preview');
+            const diagnosisOutput = document.getElementById('diagnosis-output');
+            const diagnosisStatus = document.getElementById('diagnosis-status');
+            const diagnosisMedication = document.getElementById('diagnosis-medication');
+            const diagnosisPlaceholder = document.getElementById('diagnosis-placeholder');
+            let uploadedFile = null;
+            
+            // --- Quiz Elements ---
+            const quizSteps = [
+                document.getElementById('step0'), document.getElementById('step1'), document.getElementById('step2'), document.getElementById('step3'),
+                document.getElementById('step4'), document.getElementById('step5'), document.getElementById('step6'), document.getElementById('step7')
+            ];
+            const quizVisualSide = document.getElementById('quiz-visual-side');
+            const visualStepDescription = document.getElementById('visual-step-description');
+            const quizProgressBar = document.getElementById('quizProgressBar');
+            const quizBackButton = document.getElementById('quizBackButton');
+            const startQuizBtn = document.getElementById('startQuizBtn');
+            const restartQuizBtn = document.getElementById('restartQuizBtn');
+            const thicknessDescription = document.getElementById('thicknessDescription');
+            const thicknessImage = document.getElementById('thicknessImage');
+            const hairThicknessSlider = document.getElementById('hairThicknessSlider');
+
+            let currentStep = 0;
+            const hairQuizData = {
+                gender: '', age: '', hairType: '', hairThickness: 'normal', scalpCondition: '', hairProblems: []
+            };
+
+            const thicknessImages = {
+                'fine': 'https://placehold.co/80x80/2d3748/a0aec0?text=Fine', 'normal': 'https://placehold.co/80x80/2d3748/a0aec0?text=Normal', 'thick': 'https://placehold.co/80x80/2d3748/a0aec0?text=Thick'
+            };
+            const thicknessDescriptions = {
+                'fine': 'Fine and delicate hair', 'normal': 'Normal and healthy hair', 'thick': 'Thick and robust hair'
+            };
+            const getSuggestionsBtn = document.getElementById('next6');
+            const outputTextElement = document.getElementById('hairQuizSuggestionsText');
+
+
+            // --- Core Functions ---
+            
+            function updateThicknessDisplay() {
+                const value = parseInt(hairThicknessSlider.value);
+                let thickness = '';
+                if (value === 0) thickness = 'fine';
+                else if (value === 1) thickness = 'normal';
+                else thickness = 'thick';
+                thicknessImage.src = thicknessImages[thickness];
+                thicknessDescription.textContent = thicknessDescriptions[thickness];
+                hairQuizData.hairThickness = thickness;
+            }
+            
+            function showStep(stepIndex) {
+                quizSteps.forEach((step, index) => {
+                    step.classList.add('hidden');
+                    if (index === stepIndex) {
+                        step.classList.remove('hidden');
+                    }
+                });
+                
+                // Update Visual Side based on Step Index (1-7)
+                const config = visualConfigs[stepIndex];
+                if (config) {
+                    // Update image (using URL directly for dynamic look)
+                    quizVisualSide.style.backgroundImage = `url(${config.image})`;
+                    
+                    // Update descriptive text
+                    visualStepDescription.querySelector('.font-bold').textContent = config.description.split(':')[0] + ': ' + config.description.split(':')[1].trim();
+                    visualStepDescription.querySelector('p:last-child').textContent = config.secondaryText;
+                }
+
+
+                updateProgressBar();
+                if (stepIndex > 0 && stepIndex < quizSteps.length - 1) {
+                    quizBackButton.classList.remove('hidden');
+                } else {
+                    quizBackButton.classList.add('hidden');
+                }
+            }
+
+            function updateProgressBar() {
+                const progress = (currentStep / (quizSteps.length - 2)) * 100; 
+                quizProgressBar.style.width = `${progress}%`;
+            }
+
+            function goToNextStep() {
+                if (currentStep < quizSteps.length - 1) {
+                    currentStep++;
+                    showStep(currentStep);
+                }
+            }
+
+            function goToPreviousStep() {
+                if (currentStep > 0) {
+                    currentStep--;
+                    showStep(currentStep);
+                }
+            }
+
+            function handleSingleSelect(event, dataKey, nextButtonId) {
+                const selectedButton = event.target.closest('.quiz-option-button');
+                if (!selectedButton) return;
+
+                selectedButton.parentElement.querySelectorAll('.quiz-option-button').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+
+                selectedButton.classList.add('selected');
+                hairQuizData[dataKey] = selectedButton.dataset.value;
+
+                document.getElementById(nextButtonId).disabled = false;
+            }
+
+
+            // --- Initialization & Event Listeners ---
+            
+            // Logo/Nav Scroll Behavior
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    logoContainer.classList.add('logo-scrolled');
+                    navbar.classList.remove('transform', '-translate-y-full', 'opacity-0');
+                } else {
+                    logoContainer.classList.remove('logo-scrolled');
+                    navbar.classList.add('transform', '-translate-y-full', 'opacity-0');
+                }
+            });
+
+            // Handle file selection
+            hairImageInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    uploadedFile = file;
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        imagePreview.src = e.target.result;
+                        imagePreviewContainer.classList.remove('hidden');
+                        diagnosisPlaceholder.classList.add('hidden');
+                        diagnosisOutput.classList.add('hidden');
+                        analyzeBtn.disabled = false;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Handle drag-and-drop
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, (e) => { e.preventDefault(); e.stopPropagation(); }, false);
+            });
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => dropZone.classList.add('drag-over'), false);
+            });
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => dropZone.classList.remove('drag-over'), false);
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                const file = e.dataTransfer.files[0];
+                if (file) {
+                    hairImageInput.files = e.dataTransfer.files; 
+                    hairImageInput.dispatchEvent(new Event('change')); 
+                }
+            }, false);
+
+            // --- AI Diagnosis Button Click (Integrated with Flask Backend) ---
+            analyzeBtn.addEventListener('click', async () => {
+                if (!uploadedFile) return;
+
+                analyzeBtn.disabled = true;
+                analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Analyzing...';
+                diagnosisPlaceholder.classList.add('hidden');
+
+                const result = await sendDataToBackend(uploadedFile);
+
+                const issueText = result.predicted_issue;
+                const medicationText = result.recommended_product;
+                
+                diagnosisStatus.textContent = issueText;
+                diagnosisMedication.textContent = medicationText;
+                
+                // Determine the color based on the predicted issue
+                diagnosisOutput.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'bg-yellow-50', 'text-yellow-700', 'bg-green-50', 'text-green-700', 'bg-indigo-50', 'text-indigo-700');
+                
+                let borderHex = '#14b8a6'; // Default (Teal)
+                
+                if (issueText.includes('Dryness')) {
+                    diagnosisOutput.classList.add('bg-red-50', 'text-red-700');
+                    borderHex = '#ef4444'; // Red
+                } else if (issueText.includes('Oiliness')) {
+                    diagnosisOutput.classList.add('bg-yellow-50', 'text-yellow-700');
+                    borderHex = '#f59e0b'; // Yellow/Orange
+                } else if (issueText.includes('Dandruff')) {
+                    diagnosisOutput.classList.add('bg-indigo-50', 'text-indigo-700');
+                    borderHex = '#4f46e5'; // Indigo
+                } else {
+                    diagnosisOutput.classList.add('bg-green-50', 'text-green-700');
+                    borderHex = '#10b981'; // Green (Normal/Balanced)
+                }
+
+                diagnosisOutput.style.borderLeftColor = borderHex;
+                diagnosisOutput.classList.remove('hidden');
+                analyzeBtn.disabled = false;
+                analyzeBtn.innerHTML = '<i class="fas fa-brain mr-2"></i> Analyze with AI (Simulated KNN)';
+            });
+
+            // Hair Thickness Slider
+            hairThicknessSlider.addEventListener('input', updateThicknessDisplay);
+
+            // --- Hair Quiz Event Listeners ---
+            startQuizBtn.addEventListener('click', goToNextStep);
+            quizBackButton.addEventListener('click', goToPreviousStep);
+
+            // Steps 1-3 & 5
+            document.getElementById('step1').addEventListener('click', (e) => handleSingleSelect(e, 'gender', 'next1'));
+            document.getElementById('next1').addEventListener('click', goToNextStep);
+
+            document.getElementById('step2').addEventListener('click', (e) => handleSingleSelect(e, 'age', 'next2'));
+            document.getElementById('next2').addEventListener('click', goToNextStep);
+
+            document.getElementById('step3').addEventListener('click', (e) => handleSingleSelect(e, 'hairType', 'next3'));
+            document.getElementById('next3').addEventListener('click', goToNextStep);
+
+            document.getElementById('next4').addEventListener('click', goToNextStep); // Step 4 (Slider)
+
+            document.getElementById('step5').addEventListener('click', (e) => handleSingleSelect(e, 'scalpCondition', 'next5'));
+            document.getElementById('next5').addEventListener('click', goToNextStep);
+
+            // Step 6: Multi-select
+            document.getElementById('step6').addEventListener('click', (e) => {
+                const selectedButton = e.target.closest('.quiz-option-button');
+                if (!selectedButton || !selectedButton.classList.contains('multi-select')) return;
+                
+                selectedButton.classList.toggle('selected');
+                const value = selectedButton.dataset.value;
+                if (selectedButton.classList.contains('selected')) {
+                    if (!hairQuizData.hairProblems.includes(value)) {
+                        hairQuizData.hairProblems.push(value);
+                    }
+                } else {
+                    hairQuizData.hairProblems = hairQuizData.hairProblems.filter(item => item !== value);
+                }
+                document.getElementById('next6').disabled = hairQuizData.hairProblems.length === 0;
+            });
+
+            // Final step: Get Suggestions for Hair Quiz
+            document.getElementById('next6').addEventListener('click', async () => {
+                await fetchSuggestions(
+                    `Hair Type: ${hairQuizData.hairType}, Scalp Condition: ${hairQuizData.scalpCondition}, Problems: ${hairQuizData.hairProblems.join(', ')}`,
+                    outputTextElement, getSuggestionsBtn
+                );
+                goToNextStep(); 
+            });
+
+            // Restart Quiz functionality
+            restartQuizBtn.addEventListener('click', () => {
+                currentStep = 0;
+                showStep(currentStep);
+                document.querySelectorAll('.quiz-option-button').forEach(btn => btn.classList.remove('selected'));
+                document.getElementById('next6').disabled = true;
+                document.getElementById('hairQuizSuggestionsOutput').classList.add('hidden');
+                hairQuizData.gender = '';
+                hairQuizData.age = '';
+                hairQuizData.hairType = '';
+                hairQuizData.hairThickness = 'normal';
+                hairQuizData.scalpCondition = '';
+                hairQuizData.hairProblems = [];
+            });
+            
+            // Initial display and slider update
+            showStep(currentStep);
+            updateThicknessDisplay();
+        });
+    </script>
+</body>
+</html>
